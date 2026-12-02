@@ -15,27 +15,27 @@
         "doctrine/doctrine-bundle": "^3.0",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.2",
-        "symfony/asset": "8.1.*",
-        "symfony/console": "8.1.*",
-        "symfony/dotenv": "8.1.*",
+        "symfony/asset": "8.2.*",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2",
-        "symfony/form": "8.1.*",
-        "symfony/framework-bundle": "8.1.*",
-        "symfony/password-hasher": "8.1.*",
-        "symfony/runtime": "8.1.*",
-        "symfony/security-bundle": "8.1.*",
-        "symfony/twig-bundle": "8.1.*",
+        "symfony/form": "8.2.*",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/password-hasher": "8.2.*",
+        "symfony/runtime": "8.2.*",
+        "symfony/security-bundle": "8.2.*",
+        "symfony/twig-bundle": "8.2.*",
         "symfony/ux-twig-component": "^3.8",
-        "symfony/validator": "8.1.*",
-        "symfony/yaml": "8.1.*",
+        "symfony/validator": "8.2.*",
+        "symfony/yaml": "8.2.*",
         "twig/extra-bundle": "^3.0",
         "twig/twig": "^3.0"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.0",
         "symfony/maker-bundle": "^1.0",
-        "symfony/stopwatch": "8.1.*",
-        "symfony/web-profiler-bundle": "8.1.*",
+        "symfony/stopwatch": "8.2.*",
+        "symfony/web-profiler-bundle": "8.2.*",
         "zenstruck/foundry": "^2.9"
     },
     "config": {
@@ -84,7 +84,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     }
 }
