@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
@@ -24,6 +25,7 @@ security:
             logout:
                 path: app_logout
                 target: app_home
+            user_checker_on_refresh: true
 
     access_control:
         - { path: ^/login, roles: PUBLIC_ACCESS }
