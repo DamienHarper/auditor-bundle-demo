@@ -28,7 +28,7 @@
                     <p class="text-muted" style="font-size:.8rem;margin:0 0 .875rem">{{ tag.posts|length }} post{% if tag.posts|length != 1 %}s{% endif %}</p>
                     <div class="flex gap-2">
                         <a href="{{ path('app_tag_edit', {id: tag.id}) }}" class="btn btn-ghost btn-xs">Edit</a>
-                        <form method="post" action="{{ path('app_tag_delete', {id: tag.id}) }}" onsubmit="return confirm('Delete tag {{ tag.name }}?')" style="margin:0">
+                        <form method="post" action="{{ path('app_tag_delete', {id: tag.id}) }}" data-confirm="Delete tag {{ tag.name }}?" style="margin:0">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tag.id) }}">
                             <button type="submit" class="btn btn-danger btn-xs">Delete</button>
                         </form>

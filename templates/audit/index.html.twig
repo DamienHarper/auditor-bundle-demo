@@ -16,48 +16,56 @@
     <a href="{{ path('dh_auditor_list_audits') }}" class="btn btn-secondary btn-sm" target="_blank">Native viewer →</a>
 </div>
 
-{# Filters #}
-<form method="get" class="flex flex-wrap gap-3 mb-6">
-    <select name="entity" class="form-select" style="width:auto">
-        <option value="">All entities</option>
-        {% for entity in auditable_entities %}
-            <option value="{{ entity }}" {% if entity_filter == entity %}selected{% endif %}>{{ entity }}</option>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <form method="get" action="{{ path('app_audit_history') }}" class="flex flex-wrap gap-3">
+        <select name="entity" class="form-select" style="width:auto" aria-label="Entity">
+            <option value="">All entities</option>
+            {% for key, name in entities %}
+                <option value="{{ key }}" {% if entity == key %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        {% if entity %}
+            <a href="{{ path('app_audit_history') }}" class="btn btn-ghost btn-sm">Clear</a>
+        {% endif %}
+    </form>
+    {# the export of auditor-bundle: every entry of the entity (or of all of them), streamed #}
+    <div class="flex items-center gap-2">
+        <span class="text-muted text-xs">Export</span>
+        {% for format, label in {csv: 'CSV', ndjson: 'NDJSON'} %}
+            <a href="{{ path('dh_auditor_export', {format: format}|merge(entity ? {entity: entity} : {})) }}" class="btn btn-ghost btn-xs">{{ label }}</a>
         {% endfor %}
-    </select>
-    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-    {% if entity_filter %}
-        <a href="{{ path('app_audit_history') }}" class="btn btn-ghost btn-sm">Clear</a>
-    {% endif %}
-</form>
+    </div>
+</div>
 
 {% if rows is empty %}
     <div class="card empty-state">
         <p>No audit entries found.</p>
-        <p style="font-size:.8rem;color:var(--text-subtle);margin-top:.5rem">Run <span class="code-inline">bin/console app:fixtures:load</span> to generate data.</p>
+        {% if is_first_page and not entity %}
+            <p style="font-size:.8rem;color:var(--text-subtle);margin-top:.5rem">Run <span class="code-inline">bin/console app:fixtures:load</span> to load the demo data.</p>
+        {% endif %}
     </div>
 {% else %}
-    <div class="card">
-        <div class="card-body" style="padding-top:.25rem;padding-bottom:.25rem">
-            <ul class="divide-y divide-slate-100 dark:divide-slate-800">
-                {% for row in rows %}
-                    {{ include('@DHAuditor/History/_row.html.twig', {row: row, date_format: 'datetime', shorten: 2, details: is_granted('ROLE_ADMIN')}) }}
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
+    {# data-dh-auditor-history: the scope of the reset of the viewer stylesheet #}
+    <section class="card journal" data-dh-auditor-history>
+        <ol class="dh:divide-y dh:divide-dh-border">
+            {% for row in rows %}
+                {{ include('@DHAuditor/History/_row.html.twig', {row: row, date_format: 'datetime', shorten: 2, details: is_granted('ROLE_ADMIN')}) }}
+            {% endfor %}
+        </ol>
+    </section>
+{% endif %}
 
-    {% if has_previous or has_next %}
-        <div class="flex items-center justify-between" style="margin-top:1.5rem">
-            <p class="text-muted" style="font-size:.875rem">Page {{ current_page }}</p>
-            <div class="flex gap-2">
-                {% if has_previous %}
-                    <a href="{{ path('app_audit_history', {page: current_page - 1, entity: entity_filter}) }}" class="btn btn-secondary btn-sm">← Newer</a>
-                {% endif %}
-                {% if has_next %}
-                    <a href="{{ path('app_audit_history', {page: current_page + 1, entity: entity_filter}) }}" class="btn btn-secondary btn-sm">Older →</a>
-                {% endif %}
-            </div>
-        </div>
-    {% endif %}
+{% if not is_first_page or older_cursor %}
+    <div class="flex items-center justify-between" style="margin-top:1.5rem">
+        {% if not is_first_page %}
+            <a href="{{ path('app_audit_history', entity ? {entity: entity} : {}) }}" class="btn btn-secondary btn-sm">← Newest</a>
+        {% else %}
+            <span></span>
+        {% endif %}
+        {% if older_cursor %}
+            <a href="{{ path('app_audit_history', {after: older_cursor}|merge(entity ? {entity: entity} : {})) }}" class="btn btn-secondary btn-sm" rel="next">Older →</a>
+        {% endif %}
+    </div>
 {% endif %}
 {% endblock %}

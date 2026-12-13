@@ -32,7 +32,7 @@
                     </div>
                     <div class="flex gap-2">
                         <a href="{{ path('app_post_edit', {id: post.id}) }}" class="btn btn-secondary btn-sm">Edit</a>
-                        <form method="post" action="{{ path('app_post_delete', {id: post.id}) }}" onsubmit="return confirm('Delete post?')" style="margin:0">
+                        <form method="post" action="{{ path('app_post_delete', {id: post.id}) }}" data-confirm="Delete post?" style="margin:0">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                         </form>
@@ -58,7 +58,7 @@
                                         <span style="font-weight:600;font-size:.875rem;color:var(--text-heading)">{{ comment.authorName }}</span>
                                         <div class="flex items-center gap-3">
                                             <span class="text-muted" style="font-size:.75rem">{{ comment.createdAt ? comment.createdAt|date('M d, H:i') : '' }}</span>
-                                            <form method="post" action="{{ path('app_comment_delete', {id: comment.id}) }}" onsubmit="return confirm('Delete comment?')" style="margin:0">
+                                            <form method="post" action="{{ path('app_comment_delete', {id: comment.id}) }}" data-confirm="Delete comment?" style="margin:0">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ comment.id) }}">
                                                 <button type="submit" class="btn btn-danger btn-xs">×</button>
                                             </form>

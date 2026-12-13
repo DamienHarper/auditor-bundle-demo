@@ -21,6 +21,7 @@
         "symfony/flex": "^2",
         "symfony/form": "8.2.*",
         "symfony/framework-bundle": "8.2.*",
+        "symfony/monolog-bundle": "^4.0",
         "symfony/password-hasher": "8.2.*",
         "symfony/runtime": "8.2.*",
         "symfony/security-bundle": "8.2.*",
