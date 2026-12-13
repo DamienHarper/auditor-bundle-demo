@@ -18,7 +18,7 @@ final class TagFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name'  => self::faker()->unique()->slug(1),
+            'name' => self::faker()->unique()->slug(1),
             'color' => self::faker()->hexColor(),
         ];
     }

@@ -82,7 +82,7 @@ class LoadAuditFixturesCommand extends Command
         // Vider les tables d'audit (non gérées par l'ORM)
         $connection = $this->em->getConnection();
         foreach ([...self::AUDIT_TABLES, self::AUDIT_ROOT_TABLE] as $table) {
-            $connection->executeStatement('DELETE FROM ' . $table);
+            $connection->executeStatement('DELETE FROM '.$table);
         }
 
         $io->text('Base vidée (entités + audit).');
@@ -93,29 +93,29 @@ class LoadAuditFixturesCommand extends Command
         $connection = $this->em->getConnection();
 
         $entities = [
-            'user'         => '"user"',
-            'author'       => 'author',
-            'tag'          => 'tag',
-            'post'         => 'post',
-            'comment'      => 'comment',
+            'user' => '"user"',
+            'author' => 'author',
+            'tag' => 'tag',
+            'post' => 'post',
+            'comment' => 'comment',
         ];
 
         $io->section('Statistiques');
         $rows = [];
         foreach ($entities as $label => $table) {
-            $n = $connection->fetchOne('SELECT count(*) FROM ' . $table);
+            $n = $connection->fetchOne('SELECT count(*) FROM '.$table);
             $rows[] = [$label, $n];
         }
 
         $auditRows = [];
         foreach (self::AUDIT_TABLES as $table) {
-            $total = $connection->fetchOne('SELECT count(*) FROM ' . $table);
-            $txCount = $connection->fetchOne('SELECT count(DISTINCT transaction_id) FROM ' . $table);
+            $total = $connection->fetchOne('SELECT count(*) FROM '.$table);
+            $txCount = $connection->fetchOne('SELECT count(DISTINCT transaction_id) FROM '.$table);
             $auditRows[] = [$table, $total, $txCount];
         }
 
         $io->table(['Table', 'Enregistrements'], $rows);
         $io->table(['Table d\'audit', 'Entrées totales', 'Transactions distinctes'], $auditRows);
-        $io->text(\sprintf('Index des racines (%s) : %d lignes.', self::AUDIT_ROOT_TABLE, $connection->fetchOne('SELECT count(*) FROM ' . self::AUDIT_ROOT_TABLE)));
+        $io->text(\sprintf('Index des racines (%s) : %d lignes.', self::AUDIT_ROOT_TABLE, $connection->fetchOne('SELECT count(*) FROM '.self::AUDIT_ROOT_TABLE)));
     }
 }

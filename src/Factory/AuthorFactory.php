@@ -18,9 +18,9 @@ final class AuthorFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name'  => self::faker()->name(),
+            'name' => self::faker()->name(),
             'email' => self::faker()->unique()->safeEmail(),
-            'bio'   => null,
+            'bio' => null,
         ];
     }
 

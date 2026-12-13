@@ -18,7 +18,7 @@ final class CommentFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'body'       => self::faker()->paragraph(random_int(2, 4)),
+            'body' => self::faker()->paragraph(random_int(2, 4)),
             'authorName' => self::faker()->name(),
         ];
     }

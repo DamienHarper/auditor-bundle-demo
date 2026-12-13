@@ -23,9 +23,9 @@ final class UserFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'email'    => self::faker()->unique()->safeEmail(),
-            'name'     => self::faker()->name(),
-            'roles'    => ['ROLE_USER'],
+            'email' => self::faker()->unique()->safeEmail(),
+            'name' => self::faker()->name(),
+            'roles' => ['ROLE_USER'],
             'password' => 'password',
         ];
     }

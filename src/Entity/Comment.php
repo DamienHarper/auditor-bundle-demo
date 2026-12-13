@@ -92,6 +92,6 @@ class Comment
 
     public function __toString(): string
     {
-        return 'Comment #' . ($this->id ?? '?') . ' by ' . ($this->authorName ?? 'unknown');
+        return 'Comment #'.($this->id ?? '?').' by '.($this->authorName ?? 'unknown');
     }
 }

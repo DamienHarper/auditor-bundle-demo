@@ -21,10 +21,10 @@ final class PostFactory extends PersistentProxyObjectFactory
         $faker = self::faker();
 
         return [
-            'title'   => $faker->sentence(random_int(5, 10)),
-            'body'    => implode("\n\n", $faker->paragraphs(random_int(3, 6))),
+            'title' => $faker->sentence(random_int(5, 10)),
+            'body' => implode("\n\n", $faker->paragraphs(random_int(3, 6))),
             'excerpt' => null,
-            'status'  => PostStatus::Draft,
+            'status' => PostStatus::Draft,
         ];
     }
 
