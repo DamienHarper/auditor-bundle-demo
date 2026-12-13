@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\CommentRepository;
 use DH\Auditor\Attribute as Audit;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CommentRepository::class)]
 #[Audit\Auditable]
@@ -18,9 +19,12 @@ class Comment
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank]
     #[ORM\Column(type: 'text')]
     private ?string $body = null;
 
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 100)]
     #[ORM\Column(length: 100)]
     private ?string $authorName = null;
 
@@ -92,6 +96,6 @@ class Comment
 
     public function __toString(): string
     {
-        return 'Comment #' . ($this->id ?? '?') . ' by ' . ($this->authorName ?? 'unknown');
+        return 'Comment #'.($this->id ?? '?').' by '.($this->authorName ?? 'unknown');
     }
 }

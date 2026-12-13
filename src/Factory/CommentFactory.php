@@ -3,12 +3,12 @@
 namespace App\Factory;
 
 use App\Entity\Comment;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentProxyObjectFactory<Comment>
+ * @extends PersistentObjectFactory<Comment>
  */
-final class CommentFactory extends PersistentProxyObjectFactory
+final class CommentFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {
@@ -18,7 +18,7 @@ final class CommentFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'body'       => self::faker()->paragraph(random_int(2, 4)),
+            'body' => self::faker()->paragraph(random_int(2, 4)),
             'authorName' => self::faker()->name(),
         ];
     }

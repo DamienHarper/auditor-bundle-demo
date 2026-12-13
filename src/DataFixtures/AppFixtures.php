@@ -16,6 +16,7 @@ use DH\Auditor\Provider\Doctrine\DoctrineProvider;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
 use function Zenstruck\Foundry\faker;
 
 class AppFixtures extends Fixture
@@ -24,7 +25,8 @@ class AppFixtures extends Fixture
         private readonly UserPasswordHasherInterface $hasher,
         private readonly Auditor $auditor,
         private readonly BlameContextStack $blameContextStack,
-    ) {}
+    ) {
+    }
 
     public function load(ObjectManager $manager): void
     {
@@ -120,7 +122,7 @@ class AppFixtures extends Fixture
         // ====================================================================
 
         $posts = [];
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 30; ++$i) {
             $post = new Post();
             $post->setTitle($faker->sentence(random_int(5, 9)))
                  ->setBody(implode("\n\n", $faker->paragraphs(random_int(3, 6))))
@@ -135,7 +137,7 @@ class AppFixtures extends Fixture
         // LOT 3 -- Posts batch B : 30 brouillons supplementaires
         // ====================================================================
 
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 30; ++$i) {
             $post = new Post();
             $post->setTitle($faker->sentence(random_int(5, 9)))
                  ->setBody(implode("\n\n", $faker->paragraphs(random_int(3, 6))))
@@ -162,7 +164,7 @@ class AppFixtures extends Fixture
         // ====================================================================
 
         foreach (array_slice($posts, 0, 30) as $post) {
-            $num  = random_int(2, 4);
+            $num = random_int(2, 4);
             $keys = (array) array_rand($tags, $num);
             foreach ($keys as $k) {
                 $post->addTag($tags[$k]);
@@ -176,7 +178,7 @@ class AppFixtures extends Fixture
         // ====================================================================
 
         foreach (array_slice($posts, 30, 30) as $post) {
-            $num  = random_int(2, 4);
+            $num = random_int(2, 4);
             $keys = (array) array_rand($tags, $num);
             foreach ($keys as $k) {
                 $post->addTag($tags[$k]);
@@ -191,13 +193,13 @@ class AppFixtures extends Fixture
 
         $commentsToDelete = [];
         foreach (array_slice($posts, 0, 20) as $idx => $post) {
-            for ($c = 0; $c < random_int(4, 6); $c++) {
+            for ($c = 0; $c < random_int(4, 6); ++$c) {
                 $comment = new Comment();
                 $comment->setPost($post)
                         ->setAuthorName($faker->name())
                         ->setBody($faker->paragraph(random_int(2, 4)));
                 $manager->persist($comment);
-                if ($c === 0 && $idx % 5 === 0) {
+                if (0 === $c && 0 === $idx % 5) {
                     $commentsToDelete[] = $comment;
                 }
             }
@@ -210,7 +212,7 @@ class AppFixtures extends Fixture
         // ====================================================================
 
         foreach (array_slice($posts, 20, 20) as $post) {
-            for ($c = 0; $c < random_int(4, 6); $c++) {
+            for ($c = 0; $c < random_int(4, 6); ++$c) {
                 $comment = new Comment();
                 $comment->setPost($post)
                         ->setAuthorName($faker->name())
@@ -231,7 +233,7 @@ class AppFixtures extends Fixture
             new BlameContext('import', 'Import batch #1', ['file' => 'legacy-comments.csv']),
             static function () use ($posts, $faker, $manager): void {
                 foreach (array_slice($posts, 40, 20) as $post) {
-                    for ($c = 0; $c < random_int(4, 6); $c++) {
+                    for ($c = 0; $c < random_int(4, 6); ++$c) {
                         $comment = new Comment();
                         $comment->setPost($post)
                                 ->setAuthorName($faker->name())
@@ -279,7 +281,7 @@ class AppFixtures extends Fixture
         }
 
         foreach (array_slice($posts, 0, 10) as $post) {
-            $post->setBody($post->getBody() . "\n\n---\n\n" . $faker->paragraphs(2, true));
+            $post->setBody($post->getBody()."\n\n---\n\n".$faker->paragraphs(2, true));
         }
 
         $manager->flush(); // LOT 12 : 20 associate + 10 updates
@@ -289,7 +291,7 @@ class AppFixtures extends Fixture
         // ====================================================================
 
         foreach (array_slice($posts, 0, 15) as $post) {
-            $post->setTitle(rtrim($post->getTitle(), '.') . ' - Revised Edition');
+            $post->setTitle(rtrim($post->getTitle(), '.').' - Revised Edition');
         }
 
         $manager->flush(); // LOT 13 : 15 updates

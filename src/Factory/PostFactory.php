@@ -4,12 +4,12 @@ namespace App\Factory;
 
 use App\Entity\Post;
 use App\Entity\PostStatus;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentProxyObjectFactory<Post>
+ * @extends PersistentObjectFactory<Post>
  */
-final class PostFactory extends PersistentProxyObjectFactory
+final class PostFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {
@@ -21,10 +21,10 @@ final class PostFactory extends PersistentProxyObjectFactory
         $faker = self::faker();
 
         return [
-            'title'   => $faker->sentence(random_int(5, 10)),
-            'body'    => implode("\n\n", $faker->paragraphs(random_int(3, 6))),
+            'title' => $faker->sentence(random_int(5, 10)),
+            'body' => implode("\n\n", $faker->paragraphs(random_int(3, 6))),
             'excerpt' => null,
-            'status'  => PostStatus::Draft,
+            'status' => PostStatus::Draft,
         ];
     }
 

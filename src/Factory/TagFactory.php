@@ -3,12 +3,12 @@
 namespace App\Factory;
 
 use App\Entity\Tag;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentProxyObjectFactory<Tag>
+ * @extends PersistentObjectFactory<Tag>
  */
-final class TagFactory extends PersistentProxyObjectFactory
+final class TagFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {
@@ -18,7 +18,7 @@ final class TagFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name'  => self::faker()->unique()->slug(1),
+            'name' => self::faker()->unique()->slug(1),
             'color' => self::faker()->hexColor(),
         ];
     }

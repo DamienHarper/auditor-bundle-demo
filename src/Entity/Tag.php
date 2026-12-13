@@ -8,8 +8,11 @@ use DH\Auditor\Attribute as Audit;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TagRepository::class)]
+#[UniqueEntity(fields: ['name'])]
 #[Audit\Auditable]
 class Tag
 {
@@ -18,9 +21,13 @@ class Tag
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 50)]
     #[ORM\Column(length: 50, unique: true)]
     private ?string $name = null;
 
+    #[Assert\NotBlank]
+    #[Assert\CssColor(formats: Assert\CssColor::HEX_LONG)]
     #[ORM\Column(length: 7)]
     #[Audit\DiffLabel(resolver: TagColorLabelResolver::class)]
     private ?string $color = null;

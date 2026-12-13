@@ -3,12 +3,12 @@
 namespace App\Factory;
 
 use App\Entity\Author;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentProxyObjectFactory<Author>
+ * @extends PersistentObjectFactory<Author>
  */
-final class AuthorFactory extends PersistentProxyObjectFactory
+final class AuthorFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {
@@ -18,9 +18,9 @@ final class AuthorFactory extends PersistentProxyObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name'  => self::faker()->name(),
+            'name' => self::faker()->name(),
             'email' => self::faker()->unique()->safeEmail(),
-            'bio'   => null,
+            'bio' => null,
         ];
     }
 

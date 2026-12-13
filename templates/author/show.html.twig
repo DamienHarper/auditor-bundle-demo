@@ -61,7 +61,7 @@
    (#[AuditRoot('post.author')] on Comment) #}
 <div style="margin-top:1.5rem">
     {% if dh_auditor_is_viewable(author) %}
-        <twig:DhAuditor:History :subject="author" :limit="40">
+        <twig:DhAuditor:History :subject="author" :limit="40" details="ROLE_ADMIN">
             <twig:block name="title">History of {{ author.name }} and their posts</twig:block>
         </twig:DhAuditor:History>
     {% else %}
