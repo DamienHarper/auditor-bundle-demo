@@ -16,16 +16,33 @@
     <a href="{{ path('dh_auditor_list_audits') }}" class="btn btn-secondary btn-sm" target="_blank">Native viewer →</a>
 </div>
 
+{% set kept = filters.toQuery()|merge(entity ? {entity: entity} : {}) %}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-    <form method="get" action="{{ path('app_audit_history') }}" class="flex flex-wrap gap-3">
-        <select name="entity" class="form-select" style="width:auto" aria-label="Entity">
+    {# the filters of auditor 5.2 on what an entry records: origin, author, value, extra data (App\Audit\JournalFilters) #}
+    <form method="get" action="{{ path('app_audit_history') }}" class="journal-filters">
+        <select name="entity" class="form-select" aria-label="Entity">
             <option value="">All entities</option>
             {% for key, name in entities %}
                 <option value="{{ key }}" {% if entity == key %}selected{% endif %}>{{ name }}</option>
             {% endfor %}
         </select>
+        <select name="origin" class="form-select" aria-label="Made from">
+            <option value="">From anywhere</option>
+            {% for key, label in constant('App\\Audit\\JournalFilters::ORIGINS') %}
+                <option value="{{ key }}" {% if filters.origin == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="who" class="form-select" aria-label="Made by">
+            <option value="">By anyone</option>
+            {% for key, label in constant('App\\Audit\\JournalFilters::WHO') %}
+                <option value="{{ key }}" {% if filters.who == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="field" value="{{ filters.field }}" class="form-input" placeholder="Field (status)" aria-label="Field changed">
+        <input type="text" name="value" value="{{ filters.value }}" class="form-input" placeholder="to value (archived)" aria-label="To value">
+        <input type="text" name="route" value="{{ filters.route }}" class="form-input" placeholder="Route (app_post_edit)" aria-label="Route">
         <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        {% if entity %}
+        {% if kept is not empty %}
             <a href="{{ path('app_audit_history') }}" class="btn btn-ghost btn-sm">Clear</a>
         {% endif %}
     </form>
@@ -38,10 +55,30 @@
     </div>
 </div>
 
+{# the counts of auditor 5.2 (AuditStatisticsInterface), with the same filters, on the first page #}
+{% if count %}
+<section class="card activity" aria-label="Activity of the last 30 days">
+    <div class="activity-totals">
+        <p><strong>{{ count.actions }}</strong> {{ count.actions == 1 ? 'action' : 'actions' }} · <strong>{{ count.entries }}</strong> {{ count.entries == 1 ? 'entry' : 'entries' }} <span class="text-muted">in the last 30 days</span></p>
+        <ul class="activity-entities">
+            {% for class, counts in count.entities %}
+                <li>{{ class|split('\\')|last }} <span class="text-muted">{{ counts.actions }} / {{ counts.entries }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% set busiest = max(days|merge([1])) %}
+    <ol class="activity-days" aria-label="Actions per day">
+        {% for day, actions in days %}
+            <li title="{{ day }}: {{ actions }}" style="--h: {{ (actions / busiest * 100)|round }}%" data-actions="{{ actions }}"></li>
+        {% endfor %}
+    </ol>
+</section>
+{% endif %}
+
 {% if rows is empty %}
     <div class="card empty-state">
         <p>No audit entries found.</p>
-        {% if is_first_page and not entity %}
+        {% if is_first_page and kept is empty %}
             <p style="font-size:.8rem;color:var(--text-subtle);margin-top:.5rem">Run <span class="code-inline">bin/console app:fixtures:load</span> to load the demo data.</p>
         {% endif %}
     </div>
@@ -59,12 +96,12 @@
 {% if not is_first_page or older_cursor %}
     <div class="flex items-center justify-between" style="margin-top:1.5rem">
         {% if not is_first_page %}
-            <a href="{{ path('app_audit_history', entity ? {entity: entity} : {}) }}" class="btn btn-secondary btn-sm">← Newest</a>
+            <a href="{{ path('app_audit_history', kept) }}" class="btn btn-secondary btn-sm">← Newest</a>
         {% else %}
             <span></span>
         {% endif %}
         {% if older_cursor %}
-            <a href="{{ path('app_audit_history', {after: older_cursor}|merge(entity ? {entity: entity} : {})) }}" class="btn btn-secondary btn-sm" rel="next">Older →</a>
+            <a href="{{ path('app_audit_history', {after: older_cursor}|merge(kept)) }}" class="btn btn-secondary btn-sm" rel="next">Older →</a>
         {% endif %}
     </div>
 {% endif %}

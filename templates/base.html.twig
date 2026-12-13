@@ -38,8 +38,17 @@
                     </svg>
                 </span>
             </button>
-            {% if is_granted('ROLE_USER') %}
+            {% if is_granted('IS_IMPERSONATOR') %}
+                {# switch_user: the changes made meanwhile are blamed on this user, with the admin as impersonator #}
+                <span class="user-name">Acting as {{ app.user.name ?? app.user.userIdentifier }}</span>
+                <a href="{{ impersonation_exit_path(path('app_home')) }}" class="btn btn-secondary btn-sm">Stop</a>
+            {% elseif is_granted('ROLE_USER') %}
                 <span class="user-name">{{ app.user.name ?? app.user.userIdentifier }}</span>
+                {% if is_granted('ROLE_ALLOWED_TO_SWITCH') %}
+                    {% for email, label in {'editor@blog.com': 'Editor', 'viewer@blog.com': 'Viewer'} %}
+                        <a href="{{ impersonation_path(email) }}" class="btn btn-ghost btn-sm" title="Act as {{ email }}">Act as {{ label }}</a>
+                    {% endfor %}
+                {% endif %}
                 <a href="{{ path('app_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
             {% else %}
                 <a href="{{ path('app_login') }}" class="btn btn-primary btn-sm">Login</a>

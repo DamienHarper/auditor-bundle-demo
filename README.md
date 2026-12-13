@@ -24,6 +24,22 @@ symfony server:start
 The audit tables (and the `audit_root` index of the audit roots) are managed by `audit:schema:update`, not by the
 Doctrine migrations.
 
+Sign in with one of the demo users (password: `password`) to read the audit trail:
+
+| User | Email | Sees |
+|------|-------|------|
+| Admin | `admin@blog.com` | histories, last changes, `/history` and the viewer, with the technical details of the actions; acts as another user; MCP |
+| Editor | `editor@blog.com` | histories, last changes, `/history` and the viewer; MCP |
+| Viewer | `viewer@blog.com` | histories, last changes, `/history` and the viewer |
+
+The blog itself is open to guests, whose changes are recorded without a user.
+
+To see how the viewer reads large audit tables, add comments by batches (one action per batch):
+
+```bash
+php bin/console app:audit:volume 100000
+```
+
 ### Upgrading an existing demo database
 
 From audit schema v1 (auditor-bundle 7.x):
@@ -41,26 +57,32 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 
 | Feature | Where |
 |---|---|
-| **Audit roots** — `#[AuditRoot('author')]` on `Post`, `#[AuditRoot('post')]` and `#[AuditRoot('post.author')]` on `Comment` | The history of a post includes its comments; the history of an author includes their posts and the comments on them |
-| **`<twig:DhAuditor:History>`** — the history of an object in the pages of the application, told as phrases | `/posts/{id}`, `/authors/{id}` |
-| **Last change of a field** — `dh_auditor_last_changes()`, `dh_auditor_field_label()` | "Last changes" card of `/posts/{id}` and `/authors/{id}` |
-| **Phrases and labels** — `translations/dh_auditor_fields+intl-icu.en.yaml`, `translations/dh_auditor_history+intl-icu.en.yaml` | "moved “…” from Published to Archived", "tagged “…” with php and symfony", "Summary" for `excerpt` |
-| **Enum values** — `Post::$status` is a `PostStatus` enum implementing `TranslatableInterface` | Its label in the phrases ("Draft → Published") and the "status" icon |
-| **`#[DiffLabel]`** — `App\Audit\TagColorLabelResolver` on `Tag::$color` | "changed Colour: Violet → Purple" instead of hex codes |
-| **`entity_label_resolver`** — `App\Audit\EntityLabelResolver` | A comment is labelled "Jane Doe’s comment" in the diffs |
-| **Blame context** — `BlameContextStack::run(new BlameContext('import', …))` in the fixtures; the automatic `console` context of commands | "via import · Import batch #1" / "via console · app:fixtures:load" badges |
-| **Snapshot** — tags created with auditing disabled, then `Snapshotter` (what `audit:snapshot` runs) | "recorded the initial state of 15 tags" in `/audit/App-Entity-Tag` |
-| **Custom journal** — the audit tables merged into a `RootQuery` (`fetchTransactions()`, cursor pagination), `HistoryGrouper::byTransaction()` and the `HistoryRows` of the viewer | `/history`: one line per transaction across the four audit tables, filtered by entity, with export links |
-| **Access log** — `viewer.access_log`, channel `auditor` of `config/packages/monolog.yaml` | Who read or exported the audit trail, in `var/log/auditor-*.log` |
-| **Anonymized IPs** — `anonymize_ip` in `dh_auditor.yaml` | `127.0.0.0` in the technical details of an action and in the access log |
-| **Testing** — `DH\AuditorBundle\Test\AuditAssertionsTrait` (`assertAuditCount()`, `assertAuditFieldChanged()`, `getAuditEntries()`) | `tests/` |
-| **Read access** — `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
+| **Audit roots**: `#[AuditRoot('author')]` on `Post`, `#[AuditRoot('post')]` and `#[AuditRoot('post.author')]` on `Comment` | The history of a post includes its comments; the history of an author includes their posts and the comments on them |
+| **`<twig:DhAuditor:History>`**: the history of an object in the pages of the application, told as phrases | `/posts/{id}`, `/authors/{id}` |
+| **Last change of a field**: `dh_auditor_last_changes()`, `dh_auditor_field_label()` | "Last changes" card of `/posts/{id}` and `/authors/{id}` |
+| **Phrases and labels**: `translations/dh_auditor_fields+intl-icu.en.yaml`, `translations/dh_auditor_history+intl-icu.en.yaml` | "moved “…” from Published to Archived", "tagged “…” with php and symfony", "Summary" for `excerpt` |
+| **Enum values**: `Post::$status` is a `PostStatus` enum implementing `TranslatableInterface` | Its label in the phrases ("Draft → Published") and the "status" icon |
+| **`#[DiffLabel]`**: `App\Audit\TagColorLabelResolver` on `Tag::$color` | "changed Colour: Violet → Purple" instead of hex codes |
+| **`entity_label_resolver`**: `App\Audit\EntityLabelResolver` | A comment is labelled "Jane Doe’s comment" in the diffs |
+| **Blame context**: `BlameContextStack::run(new BlameContext('import', …))` in the fixtures; the automatic `console` context of commands | "via import · Import batch #1" / "via console · app:fixtures:load" badges |
+| **Snapshot**: tags created with auditing disabled, then `Snapshotter` (what `audit:snapshot` runs) | "recorded the initial state of 15 tags" in `/audit/App-Entity-Tag` |
+| **Custom journal**: the audit tables merged into a `RootQuery` (`fetchTransactions()`, cursor pagination), `HistoryGrouper::byTransaction()` and the `HistoryRows` of the viewer | `/history`: one line per transaction across the four audit tables, filtered by entity, with export links |
+| **Access log**: `viewer.access_log`, channel `auditor` of `config/packages/monolog.yaml` | Who read or exported the audit trail, in `var/log/auditor-*.log` |
+| **Anonymized IPs**: `anonymize_ip` in `dh_auditor.yaml` | `127.0.0.0` in the technical details of an action and in the access log |
+| **Testing**: `DH\AuditorBundle\Test\AuditAssertionsTrait` (`assertAuditCount()`, `assertAuditFieldChanged()`, `getAuditEntries()`) | `tests/` |
+| **Filters on what an entry records** (auditor 5.2): origin, made by a guest or while acting as another user, value set, route (`App\Audit\JournalFilters`: filters of the Doctrine reader) | `/history?origin=console`, `?who=anonymous`, `?who=impersonated`, `?field=status&value=archived`, `?route=app_post_edit` |
+| **Counts** (auditor 5.2): `AuditStatisticsInterface::count()` and `countActionsByDay()` on the same filters, as `EntryCriteria` | "Activity of the last 30 days" card of `/history` |
+| **Impersonation**: `switch_user` for the admin ("Act as Editor"); the impersonator is recorded in the blame | "Acting as Editor User" in the navigation bar, the impersonator in the technical details |
+| **Extra data**: `extra_data_provider: dh_auditor.extra_data_provider`: the route of the request | `{"route": "app_post_edit"}` in the technical details of an action |
+| **`#[Mask]`**: `Author::$email`: the change is recorded, not the addresses | "changed Email" with `***` in the diffs |
+| **MCP server** (auditor-bundle 8.2, auditor-mcp): `dh_auditor.mcp`: `audit:mcp` (stdio) and `/audit/mcp` (HTTP, tokens of `app:mcp-token`) | An AI assistant answers "who archived this post?" from the audit trail, see [AI assistants](#ai-assistants-mcp) |
+| **Read access**: `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
 
 ## URLs
 
 | URL | Description |
 |-----|-------------|
-| `/` | Blog homepage — published posts |
+| `/` | Blog homepage: published posts |
 | `/posts` | All posts with CRUD |
 | `/posts/{id}` | Post, its history (post + comments) and the last change of its fields |
 | `/authors` | Authors with CRUD |
@@ -74,6 +96,44 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 | `/audit/user/{id}` | Per-user audit timeline |
 | `/audit/App-Entity-Post/{id}/revisions` | Pick two revisions to compare |
 | `/audit/export?format=csv\|json\|ndjson` | Audit export (`entity`, `id`, `blame_id`, `from`, `to`, `anonymize`) |
+| `/audit/mcp` | **MCP endpoint** (Streamable HTTP, bearer token of `app:mcp-token`) |
+
+## AI assistants (MCP)
+
+The read-only MCP server of auditor-mcp lets an AI assistant (Claude Code, Claude Desktop, an IDE…) read the audit
+trail, as a user of the demo: the `view` roles of the entities apply, `email` is never sent (`redacted_fields`), and it
+cannot write anything.
+
+**Locally (stdio).** `.mcp.json` declares the server for Claude Code, reading as the admin:
+
+```bash
+php bin/console audit:mcp --user=admin@blog.com
+```
+
+**Over HTTP.** Give a user a token, then point the client at `/audit/mcp`:
+
+```bash
+php bin/console app:mcp-token editor@blog.com
+```
+
+```json
+{
+    "mcpServers": {
+        "auditor-demo": {
+            "type": "http",
+            "url": "http://127.0.0.1:8000/audit/mcp",
+            "headers": { "Authorization": "Bearer <token>" }
+        }
+    }
+}
+```
+
+The `audit_mcp` firewall of `config/packages/security.yaml` authenticates the token (`App\Security\McpTokenHandler`,
+which finds the user by its SHA-256). Without a token the endpoint answers `401`, with the token of the viewer `403`
+(`required_role: ROLE_EDITOR`).
+
+Questions to try: "Who archived posts last?", "What did the import batch add?", "Which changes were made by guests?",
+"How many actions per day on the posts this month?", "What changed on author 3 between its creation and now?".
 
 ## Fixture Lots
 
@@ -97,10 +157,10 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 
 ## Audited Entities
 
-- `Author` — name, email, bio
-- `Post` — title, body, excerpt, status (`PostStatus` enum), author (ManyToOne), coauthor (ManyToOne), tags (ManyToMany); root: `author`
-- `Comment` — body, authorName, post (ManyToOne); roots: `post`, `post.author`
-- `Tag` — name, color (`#[DiffLabel]`)
+- `Author`: name, email (`#[Audit\Mask]`), bio
+- `Post`: title, body, excerpt, status (`PostStatus` enum), author (ManyToOne), coauthor (ManyToOne), tags (ManyToMany); root: `author`
+- `Comment`: body, authorName, post (ManyToOne); roots: `post`, `post.author`
+- `Tag`: name, color (`#[DiffLabel]`)
 
 `created_at` and `updated_at` fields are ignored from auditing via `#[Audit\Ignore]`.
 

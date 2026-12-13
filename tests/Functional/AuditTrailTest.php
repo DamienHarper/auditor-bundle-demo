@@ -2,6 +2,7 @@
 
 namespace App\Tests\Functional;
 
+use App\Entity\Author;
 use App\Entity\Comment;
 use App\Entity\Post;
 use App\Entity\PostStatus;
@@ -56,6 +57,18 @@ final class AuditTrailTest extends KernelTestCase
         $change = self::getAuditEntries(Post::class, $post->getId(), 'update')[0]->getDiffs()['author'] ?? null;
         self::assertNull($change['old'] ?? null);
         self::assertSame('Alice Martin', $change['new']['label'] ?? null);
+    }
+
+    public function testTheEmailOfAnAuthorIsRecordedWithoutItsValues(): void
+    {
+        $author = AuthorFactory::createOne(['email' => 'alice@example.com']);
+
+        $author->setEmail('alice.martin@example.com');
+        self::flush();
+
+        // #[Audit\Mask] on Author::$email: the change is kept, not the addresses
+        self::assertAuditFieldChanged(Author::class, $author->getId(), 'email', '***', '***');
+        self::assertAuditFieldChanged(Author::class, $author->getId(), 'name', null, $author->getName());
     }
 
     public function testTheColourOfATagIsRecordedWithItsName(): void
