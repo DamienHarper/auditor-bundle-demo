@@ -25,7 +25,7 @@ dh_auditor:
             entity_label_resolver: App\Audit\EntityLabelResolver
             # root_resolver: ~               # service returning extra audit roots of an object
             # read_scope: ~                  # service restricting every query of the reader (multi-tenancy…)
-            # batch_size: 0                  # multi-row INSERTs for audit entries (0: one INSERT per entry)
+            # batch_size: 'auto'             # multi-row INSERTs for audit entries, by 500 ('auto', the default; 0: one INSERT per entry)
             # compression: false             # compress the diffs/extra_data columns (MariaDB only)
             # skip_disabled_entities: false  # no audit table for entities disabled by their configuration
             # ignored_columns_resolver: ~    # service returning the properties to ignore for an object

@@ -7,7 +7,7 @@ tests/coverage/
 .DS_Store
 .php_cs.cache
 .php-cs-fixer.cache
-.phpunit.result.cache
+.phpunit.cache/
 composer.lock
 *.sqlite
 .preload.php
@@ -26,5 +26,9 @@ composer.lock
 
 ###> phpunit/phpunit ###
 /phpunit.xml
-.phpunit.result.cache
 ###< phpunit/phpunit ###
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###

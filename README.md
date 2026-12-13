@@ -1,12 +1,13 @@
 # auditor-bundle Demo
 
-A demo application showcasing **[damienharper/auditor-bundle](https://github.com/DamienHarper/auditor-bundle) v8** with Symfony 8.2, running the 5.0 / 2.0 / 8.0 releases of the auditor family.
+A demo application showcasing **[damienharper/auditor-bundle](https://github.com/DamienHarper/auditor-bundle) v8** with Symfony 8.2, running the 5.2 / 2.2 / 8.2 releases of the auditor family. It is the Symfony counterpart of
+[auditor-laravel-demo](https://github.com/DamienHarper/auditor-laravel-demo).
 
 ## Stack
 
 - PHP 8.4+ (with `ext-intl`) / Symfony 8.2
 - Doctrine ORM 3.8+ / DBAL 4.6+
-- auditor `^5.0`, auditor-doctrine-provider `^2.0`, auditor-bundle `^8.0`
+- auditor `^5.2`, auditor-doctrine-provider `^2.2`, auditor-bundle `^8.2`
 - `symfony/ux-twig-component` for the `<twig:DhAuditor:History>` component
 - SQLite (single file)
 
@@ -50,6 +51,7 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 | **Blame context** — `BlameContextStack::run(new BlameContext('import', …))` in the fixtures; the automatic `console` context of commands | "via import · Import batch #1" / "via console · app:fixtures:load" badges |
 | **Snapshot** — tags created with auditing disabled, then `Snapshotter` (what `audit:snapshot` runs) | "recorded the initial state of 15 tags" in `/audit/App-Entity-Tag` |
 | **Custom journal** — `HistoryGrouper::byTransaction()` + the `HistoryRows` of the viewer | `/history`: one line per transaction across the four audit tables |
+| **Testing** — `DH\AuditorBundle\Test\AuditAssertionsTrait` (`assertAuditCount()`, `assertAuditFieldChanged()`, `getAuditEntries()`) | `tests/` |
 | **Read access** — `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
 
 ## URLs
@@ -108,3 +110,13 @@ The History component and the rows of `/history` are styled with the Tailwind cl
 show them load `bundles/dhauditor/app.css`, the demo stylesheet declares the Tailwind layer order and keeps its own
 utility classes in the `utilities` layer, and the theme switch also toggles the `dark` class the bundle templates
 follow.
+
+## Tests
+
+```bash
+bin/phpunit                                  # functional and page tests (SQLite file var/test.db)
+vendor/bin/php-cs-fixer fix --dry-run --diff # code style
+```
+
+The tests assert what the audit trail records with the `AuditAssertionsTrait` of auditor-bundle; `tests/bootstrap.php`
+creates the test database (migrations, then `audit:schema:update`) and each test starts from empty tables.
