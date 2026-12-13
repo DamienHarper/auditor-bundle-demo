@@ -6,8 +6,26 @@ dh_auditor:
     # user_provider: 'dh_auditor.user_provider'          # service resolving the current user (blame)
     # security_provider: 'dh_auditor.security_provider'  # service resolving IP and firewall
     # role_checker: 'dh_auditor.role_checker'            # service deciding who can view audits
-    # extra_data_provider: ~                             # service adding extra_data to each entry
+    # the name of the route of the HTTP request, in the extra_data of each entry ("app_post_edit")
+    extra_data_provider: dh_auditor.extra_data_provider
     anonymize_ip: true                                   # the demo keeps no full IP address (192.168.1.0 for 192.168.1.42)
+
+    # Read-only MCP server of the audit log, for AI assistants (damienharper/auditor-mcp): the audit:mcp command
+    # (stdio, see .mcp.json) and the /audit/mcp endpoint, behind the audit_mcp firewall of security.yaml.
+    mcp:
+        enabled: true
+        expose_extra_data: true            # the route names of the entries (the demo records nothing else there)
+        redacted_fields: [email]           # never sent to the assistant ("[redacted]"); #[Mask] already hides it
+        # expose_ip: false
+        # expose_username: true
+        # value_search: true
+        # default_limit: 20
+        # max_limit: 100
+        # max_diff_entries: 500
+        # max_value_length: 500
+        http:
+            enabled: true
+            required_role: ROLE_EDITOR     # the admin and the editor; the viewer gets a 403
 
     providers:
         doctrine:

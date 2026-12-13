@@ -28,6 +28,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     private ?string $name = null;
 
+    /**
+     * SHA-256 of the token of the MCP endpoint (bin/console app:mcp-token), never the token itself.
+     */
+    #[ORM\Column(length: 64, unique: true, nullable: true)]
+    private ?string $mcpTokenHash = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -96,5 +102,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __toString(): string
     {
         return $this->name ?? $this->email ?? '';
+    }
+
+    public function getMcpTokenHash(): ?string
+    {
+        return $this->mcpTokenHash;
+    }
+
+    public function setMcpTokenHash(?string $mcpTokenHash): static
+    {
+        $this->mcpTokenHash = $mcpTokenHash;
+
+        return $this;
     }
 }

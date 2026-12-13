@@ -12,7 +12,9 @@ use App\Tests\DemoDatabase;
 use DH\Auditor\Model\Entry;
 use DH\AuditorBundle\Test\AuditAssertionsTrait;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The demo data of `bin/console app:fixtures:load`: 16 lots, each in its own flush, so each one is an action of the
@@ -80,5 +82,19 @@ final class DemoDataTest extends KernelTestCase
         $archived = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Post::class)->findOneBy(['status' => PostStatus::Archived]);
 
         self::assertAuditFieldChanged(Post::class, $archived->getId(), 'status', 'published', 'archived');
+    }
+
+    public function testTheVolumeCommandAddsCommentsByBatches(): void
+    {
+        self::loadDemoData();
+        $before = \count(self::getAuditEntries(Comment::class, type: 'insert'));
+
+        $tester = new CommandTester(new Application(self::$kernel)->find('app:audit:volume'));
+        $tester->execute(['count' => 250, '--batch' => 100]);
+
+        $tester->assertCommandIsSuccessful();
+        $inserts = \array_slice(self::getAuditEntries(Comment::class, type: 'insert'), 0, 250);
+        self::assertCount($before + 250, self::getAuditEntries(Comment::class, type: 'insert'));
+        self::assertCount(3, array_unique(array_map(static fn (Entry $entry): ?string => $entry->transactionId, $inserts)));
     }
 }

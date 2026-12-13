@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "auditor-demo": {
+            "command": "php",
+            "args": ["bin/console", "audit:mcp", "--user=admin@blog.com"]
+        }
+    }
+}

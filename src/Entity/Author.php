@@ -25,6 +25,8 @@ class Author
     #[ORM\Column(length: 100)]
     private ?string $name = null;
 
+    // the change of the address is recorded, its values are not ("***")
+    #[Audit\Mask]
     #[Assert\NotBlank]
     #[Assert\Email]
     #[Assert\Length(max: 180)]
