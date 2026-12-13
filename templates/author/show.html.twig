@@ -21,7 +21,7 @@
                     </div>
                     <div class="flex gap-2">
                         <a href="{{ path('app_author_edit', {id: author.id}) }}" class="btn btn-secondary btn-sm">Edit</a>
-                        <form method="post" action="{{ path('app_author_delete', {id: author.id}) }}" onsubmit="return confirm('Delete {{ author.name }}?')" style="margin:0">
+                        <form method="post" action="{{ path('app_author_delete', {id: author.id}) }}" data-confirm="Delete {{ author.name }}?" style="margin:0">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ author.id) }}">
                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                         </form>

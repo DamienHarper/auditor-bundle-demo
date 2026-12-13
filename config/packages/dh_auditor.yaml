@@ -7,6 +7,7 @@ dh_auditor:
     # security_provider: 'dh_auditor.security_provider'  # service resolving IP and firewall
     # role_checker: 'dh_auditor.role_checker'            # service deciding who can view audits
     # extra_data_provider: ~                             # service adding extra_data to each entry
+    anonymize_ip: true                                   # the demo keeps no full IP address (192.168.1.0 for 192.168.1.42)
 
     providers:
         doctrine:
@@ -66,6 +67,8 @@ dh_auditor:
             viewer:
                 enabled: true
                 page_size: 25
+                # who read or exported the audit trail: "auditor" channel of config/packages/monolog.yaml
+                access_log: true
 
             # Scheduled pruning (needs symfony/scheduler, symfony/messenger, dragonmantank/cron-expression)
             # retention:

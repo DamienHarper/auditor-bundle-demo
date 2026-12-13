@@ -50,7 +50,9 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 | **`entity_label_resolver`** — `App\Audit\EntityLabelResolver` | A comment is labelled "Jane Doe’s comment" in the diffs |
 | **Blame context** — `BlameContextStack::run(new BlameContext('import', …))` in the fixtures; the automatic `console` context of commands | "via import · Import batch #1" / "via console · app:fixtures:load" badges |
 | **Snapshot** — tags created with auditing disabled, then `Snapshotter` (what `audit:snapshot` runs) | "recorded the initial state of 15 tags" in `/audit/App-Entity-Tag` |
-| **Custom journal** — `HistoryGrouper::byTransaction()` + the `HistoryRows` of the viewer | `/history`: one line per transaction across the four audit tables |
+| **Custom journal** — the audit tables merged into a `RootQuery` (`fetchTransactions()`, cursor pagination), `HistoryGrouper::byTransaction()` and the `HistoryRows` of the viewer | `/history`: one line per transaction across the four audit tables, filtered by entity, with export links |
+| **Access log** — `viewer.access_log`, channel `auditor` of `config/packages/monolog.yaml` | Who read or exported the audit trail, in `var/log/auditor-*.log` |
+| **Anonymized IPs** — `anonymize_ip` in `dh_auditor.yaml` | `127.0.0.0` in the technical details of an action and in the access log |
 | **Testing** — `DH\AuditorBundle\Test\AuditAssertionsTrait` (`assertAuditCount()`, `assertAuditFieldChanged()`, `getAuditEntries()`) | `tests/` |
 | **Read access** — `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
 
@@ -106,10 +108,11 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 
 ## Styling note
 
-The History component and the rows of `/history` are styled with the Tailwind classes of the viewer: the pages that
-show them load `bundles/dhauditor/app.css`, the demo stylesheet declares the Tailwind layer order and keeps its own
-utility classes in the `utilities` layer, and the theme switch also toggles the `dark` class the bundle templates
-follow.
+The pages need no front-end build: they use a plain stylesheet (`public/css/demo.css`) and script (`public/js/demo.js`),
+the same as auditor-laravel-demo. The History component and the rows of `/history` are styled with the Tailwind classes
+of the viewer: the pages that show them load `bundles/dhauditor/app.css`, the demo stylesheet declares the Tailwind
+layer order and keeps its own utility classes in the `utilities` layer, and the theme switch also sets the `dark` class
+the bundle templates follow and the theme of the viewer (same `dh_auditor_theme` key).
 
 ## Tests
 

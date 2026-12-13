@@ -47,7 +47,7 @@
                         <td class="text-right">
                             <div class="flex items-center gap-2" style="justify-content:flex-end">
                                 <a href="{{ path('app_post_edit', {id: post.id}) }}" class="btn btn-ghost btn-xs">Edit</a>
-                                <form method="post" action="{{ path('app_post_delete', {id: post.id}) }}" onsubmit="return confirm('Delete post?')" style="margin:0">
+                                <form method="post" action="{{ path('app_post_delete', {id: post.id}) }}" data-confirm="Delete post?" style="margin:0">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
                                     <button type="submit" class="btn btn-danger btn-xs">Delete</button>
                                 </form>

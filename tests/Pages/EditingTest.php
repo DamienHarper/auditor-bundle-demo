@@ -4,6 +4,7 @@ namespace App\Tests\Pages;
 
 use App\Entity\Post;
 use App\Entity\PostStatus;
+use App\Entity\Tag;
 use App\Factory\AuthorFactory;
 use App\Factory\PostFactory;
 use App\Factory\TagFactory;
@@ -47,6 +48,18 @@ final class EditingTest extends WebTestCase
         self::assertSame(['associate', 'associate', 'insert'], array_map(static fn (Entry $entry): string => $entry->type, $entries));
         self::assertCount(1, array_unique(array_map(static fn (Entry $entry): ?string => $entry->transactionId, $entries)));
         self::assertSame(['editor@example.com'], array_values(array_unique(array_map(static fn (Entry $entry): ?string => $entry->username, $entries))));
+    }
+
+    public function testTheIpAddressOfTheEditorIsRecordedAnonymized(): void
+    {
+        $client = self::createClient();
+        $tag = TagFactory::createOne();
+
+        $client->request('GET', '/tags/'.$tag->getId().'/edit');
+        $client->submitForm('Save Changes', ['tag[name]' => 'renamed'], serverParameters: ['REMOTE_ADDR' => '192.168.1.42']);
+
+        // anonymize_ip in config/packages/dh_auditor.yaml
+        self::assertSame('192.168.1.0', self::getAuditEntries(Tag::class, $tag->getId(), 'update')[0]->ip);
     }
 
     public function testAGuestEditsAPostAnonymously(): void
