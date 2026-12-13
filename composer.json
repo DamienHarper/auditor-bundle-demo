@@ -3,7 +3,7 @@
     "license": "proprietary",
     "name": "damienharper/auditor-bundle-demo",
     "description": "damienharper/auditor-bundle v8 demo application: a Symfony 8.2 blog with a full audit trail.",
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
         "php": ">=8.4",
