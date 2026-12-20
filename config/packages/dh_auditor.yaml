@@ -1,5 +1,12 @@
 # Every auditor-bundle option is listed here: the ones the demo uses are active,
 # the others are commented out with an example value.
+parameters:
+    app.audit_anchor: '%kernel.project_dir%/var/audit-checkpoints.ndjson'
+
+when@test:
+    parameters:
+        app.audit_anchor: '%kernel.project_dir%/var/test-audit-checkpoints.ndjson'
+
 dh_auditor:
     enabled: true
     timezone: 'Europe/Paris'
@@ -19,6 +26,7 @@ dh_auditor:
         # expose_ip: false
         # expose_username: true
         # value_search: true
+        # integrity_status: true           # false: get_integrity_status is not listed
         # default_limit: 20
         # max_limit: 100
         # max_diff_entries: 500
@@ -87,6 +95,33 @@ dh_auditor:
                 page_size: 25
                 # who read or exported the audit trail: "auditor" channel of config/packages/monolog.yaml
                 access_log: true
+                # integrity: true                # state of the chained tables, "Sealed" actions
+
+            # Verifiable integrity: the entries of each audit table are linked by a hash chain; app:fixtures:load seals
+            # the tables (signed checkpoints) and records a verification, which the viewer shows. bin/console
+            # audit:verify checks them, app:audit:tamper breaks one. Every entity is chained: a chained table stores
+            # created_at to the second, and the histories that mix tables order their entries by it.
+            # #[Audit\Auditable(integrity: false)] would opt an entity out, integrity: true chain it alone.
+            integrity:
+                enabled: true
+                signing_key: '%env(default::AUDITOR_INTEGRITY_SIGNING_KEY)%'
+                # verify_keys: []                # public keys of the former signing keys
+                # a copy of each checkpoint, outside the database (create the file once; app:fixtures:load does it)
+                anchor:
+                    path: '%app.audit_anchor%'
+                    # publishers: ['App\Integrity\S3CheckpointPublisher']   # CheckpointPublisherInterface services
+                # Scheduled seals and verifications (need symfony/scheduler, symfony/messenger, dragonmantank/cron-expression)
+                # checkpoint:
+                #     schedule: '*/10 * * * *'
+                # verify:
+                #     schedule: '0 3 * * *'
+                #     from_last_seal: false
+                #     record: true               # false: store no verification record
+                # RFC 3161 timestamps of the checkpoints (a trusted third party dates them)
+                # timestamp:
+                #     authorities: ['https://freetsa.org/tsr']
+                #     trusted_certificates: ['%kernel.project_dir%/config/tsa/freetsa-cacert.pem']
+                #     untrusted_certificates: []  # intermediate certificates of the authorities
 
             # Scheduled pruning (needs symfony/scheduler, symfony/messenger, dragonmantank/cron-expression)
             # retention:

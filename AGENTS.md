@@ -29,7 +29,8 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
   unlike `json_decode()`.
 - `.env` is committed and contains default values only. Secrets go in
   `.env.local`, which is ignored by git, or in the vault
-  (`bin/console secrets:set`).
+  (`bin/console secrets:set`). The integrity signing key of `.env.dev` and
+  `.env.test` is the exception: a demo key, public on purpose.
 
 ## Running the app
 

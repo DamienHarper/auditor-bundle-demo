@@ -1378,6 +1378,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         expose_extra_data?: bool|Param, // Whether the extra data of the entries is returned // Default: false
  *         redacted_fields?: list<scalar|Param|null>,
  *         value_search?: bool|Param, // Whether the tools can search the entries by the values of their fields // Default: true
+ *         integrity_status?: bool|Param, // Whether get_integrity_status is listed (a status covers the whole audit table: off to keep the counts of a table away from users limited by a read scope) // Default: true
  *         http?: bool|array{ // Streamable HTTP endpoint, at "mcp" under the prefix of the "auditor" routes (needs symfony/psr-http-message-bridge and nyholm/psr7)
  *             enabled?: bool|Param, // Resolved at compile time // Default: false
  *             required_role?: scalar|Param|null, // Role or attribute the client must be granted // Default: "IS_AUTHENTICATED"
