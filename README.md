@@ -1,13 +1,13 @@
 # auditor-bundle Demo
 
-A demo application showcasing **[damienharper/auditor-bundle](https://github.com/DamienHarper/auditor-bundle) v8** with Symfony 8.2, running the 5.2 / 2.2 / 8.2 releases of the auditor family. It is the Symfony counterpart of
+A demo application showcasing **[damienharper/auditor-bundle](https://github.com/DamienHarper/auditor-bundle) v8** with Symfony 8.2, running the 5.3 / 2.3 / 8.3 releases of the auditor family. It is the Symfony counterpart of
 [auditor-laravel-demo](https://github.com/DamienHarper/auditor-laravel-demo).
 
 ## Stack
 
-- PHP 8.4+ (with `ext-intl`) / Symfony 8.2
+- PHP 8.4+ (with `ext-intl` and `ext-sodium`) / Symfony 8.2
 - Doctrine ORM 3.8+ / DBAL 4.6+
-- auditor `^5.2`, auditor-doctrine-provider `^2.2`, auditor-bundle `^8.2`
+- auditor `^5.3`, auditor-doctrine-provider `^2.3`, auditor-bundle `^8.3`, auditor-mcp `^1.1`
 - `symfony/ux-twig-component` for the `<twig:DhAuditor:History>` component
 - SQLite (single file)
 
@@ -50,6 +50,18 @@ php bin/console audit:schema:update --force
 php bin/console audit:roots:rebuild
 ```
 
+From the 8.2 demo, `audit:schema:update --force` adds the `hash` columns and the tables of the integrity
+(`audit_chain`, `audit_checkpoint`, `audit_verification`). Reload the fixtures to chain and seal the entries, or keep
+them and chain them where they are:
+
+```bash
+php bin/console audit:schema:update --force
+touch var/audit-checkpoints.ndjson                              # the anchored copy, created empty once
+php bin/console audit:integrity:adopt
+php bin/console audit:checkpoint
+php bin/console audit:verify --anchor=var/audit-checkpoints.ndjson
+```
+
 From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root` table; reload the fixtures (or run
 `audit:roots:rebuild`) to index the existing entries under their roots.
 
@@ -76,7 +88,31 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 | **Extra data**: `extra_data_provider: dh_auditor.extra_data_provider`: the route of the request | `{"route": "app_post_edit"}` in the technical details of an action |
 | **`#[Mask]`**: `Author::$email`: the change is recorded, not the addresses | "changed Email" with `***` in the diffs |
 | **MCP server** (auditor-bundle 8.2, auditor-mcp): `dh_auditor.mcp`: `audit:mcp` (stdio) and `/audit/mcp` (HTTP, tokens of `app:mcp-token`) | An AI assistant answers "who archived this post?" from the audit trail, see [AI assistants](#ai-assistants-mcp) |
+| **Verifiable integrity** (auditor 5.3): `integrity` in `dh_auditor.yaml`: every audit table is a hash chain, sealed by signed checkpoints copied to `var/audit-checkpoints.ndjson`; `app:fixtures:load` seals and verifies the tables, `app:audit:tamper` changes an entry | The "Integrity" section of `/audit`, the panel of `/audit/App-Entity-Post`, the "Sealed" mark of the actions; see [Verifiable integrity](#verifiable-integrity) |
 | **Read access**: `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
+
+## Verifiable integrity
+
+Every audit table of the demo is chained: each entry carries the hash of the one before it, written in the
+transaction of the change. `app:fixtures:load` then seals each table (`audit:checkpoint`: a checkpoint of its last
+entry, signed with the demo key of `.env.dev`, and appended to `var/audit-checkpoints.ndjson`) and verifies it
+(`audit:verify --anchor=var/audit-checkpoints.ndjson`), which records the result. The viewer shows that record: the "Integrity" section of `/audit`,
+the panel above the actions of each entity, and the "Sealed" mark of the actions the seal covers. Nothing is verified
+when a page loads.
+
+To see a change found:
+
+```bash
+php bin/console app:audit:tamper     # rewrites the author of an entry of post_audit in SQL
+php bin/console audit:verify --anchor=var/audit-checkpoints.ndjson   # "modified_entry", exit code 1, recorded: /audit shows it
+php bin/console app:fixtures:load    # starts over
+```
+
+The demo key is public: generate your own with `audit:integrity:keygen` and put it in `.env.dev.local` (`.env.dev`
+overrides `.env.local` and the vault), then reload the fixtures, or add the public key of the demo key to `verify_keys`
+to keep the checkpoints it signed valid.
+`dh_auditor.yaml` lists, commented out, the scheduled seals and verifications (Symfony Scheduler) and the RFC 3161
+timestamps. See [Integrity](https://damienharper.github.io/auditor-docs/auditor-bundle/maintenance/integrity).
 
 ## URLs
 

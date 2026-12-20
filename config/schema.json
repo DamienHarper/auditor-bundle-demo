@@ -776,6 +776,11 @@
                                         "default": true,
                                         "description": "Whether the tools can search the entries by the values of their fields"
                                     },
+                                    "integrity_status": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": true,
+                                        "description": "Whether get_integrity_status is listed (a status covers the whole audit table: off to keep the counts of a table away from users limited by a read scope)"
+                                    },
                                     "http": {
                                         "anyOf": [
                                             {
@@ -825,6 +830,7 @@
                             "expose_extra_data": false,
                             "redacted_fields": [],
                             "value_search": true,
+                            "integrity_status": true,
                             "http": {
                                 "enabled": false,
                                 "required_role": "IS_AUTHENTICATED"
