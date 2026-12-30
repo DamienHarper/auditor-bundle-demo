@@ -31,6 +31,13 @@
                         </div>
                     </div>
                     <div class="flex gap-2">
+                        {# two actions attributed to the agent, for the signed-in user (App\Assistant\EditorialAssistant) #}
+                        {% if is_granted('ROLE_USER') and post.status.value == 'draft' %}
+                            <form method="post" action="{{ path('app_post_assistant', {id: post.id}) }}" style="margin:0">
+                                <input type="hidden" name="_token" value="{{ csrf_token('assistant' ~ post.id) }}">
+                                <button type="submit" class="btn btn-secondary btn-sm" title="Writes the summary and publishes the post">Ask the assistant to publish</button>
+                            </form>
+                        {% endif %}
                         <a href="{{ path('app_post_edit', {id: post.id}) }}" class="btn btn-secondary btn-sm">Edit</a>
                         <form method="post" action="{{ path('app_post_delete', {id: post.id}) }}" data-confirm="Delete post?" style="margin:0">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">

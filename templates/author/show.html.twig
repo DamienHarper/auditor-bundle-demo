@@ -36,7 +36,16 @@
         </div>
 
         <div class="card">
-            <div class="card-header">Posts ({{ author.posts|length }})</div>
+            <div class="card-header flex items-center justify-between">
+                <span>Posts ({{ author.posts|length }})</span>
+                {# one DQL UPDATE, audited by the "direct_queries" option of Post #}
+                {% if author.posts|filter(post => post.published) is not empty %}
+                    <form method="post" action="{{ path('app_author_archive_posts', {id: author.id}) }}" data-confirm="Archive the published posts of {{ author.name }}?" style="margin:0">
+                        <input type="hidden" name="_token" value="{{ csrf_token('archive-posts' ~ author.id) }}">
+                        <button type="submit" class="btn btn-secondary btn-xs">Archive the published posts</button>
+                    </form>
+                {% endif %}
+            </div>
             {% if author.posts is empty %}
                 <div class="card-body text-muted" style="font-size:.875rem">No posts yet.</div>
             {% else %}

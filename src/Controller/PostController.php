@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Assistant\EditorialAssistant;
 use App\Entity\Post;
+use App\Entity\PostStatus;
 use App\Form\CommentType;
 use App\Form\PostType;
 use App\Repository\PostRepository;
@@ -11,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/posts')]
 class PostController extends AbstractController
@@ -73,6 +76,22 @@ class PostController extends AbstractController
             'post' => $post,
             'form' => $form,
         ]);
+    }
+
+    #[Route('/{id}/assistant', name: 'app_post_assistant', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function assistant(Request $request, Post $post, EditorialAssistant $assistant): Response
+    {
+        if ($this->isCsrfTokenValid('assistant'.$post->getId(), $request->request->get('_token'))) {
+            if (PostStatus::Draft === $post->getStatus()) {
+                $assistant->finish([$post]);
+                $this->addFlash('success', 'The assistant finished the post: its history shows what it changed.');
+            } else {
+                $this->addFlash('error', 'The assistant only finishes drafts.');
+            }
+        }
+
+        return $this->redirectToRoute('app_post_show', ['id' => $post->getId()]);
     }
 
     #[Route('/{id}/delete', name: 'app_post_delete', methods: ['POST'])]

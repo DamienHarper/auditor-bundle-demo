@@ -29,7 +29,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 #[AsCommand(
     name: 'app:fixtures:load',
-    description: 'Charge les fixtures de démo avec des transactions d\'audit distinctes (16 lots).',
+    description: 'Charge les fixtures de démo avec des transactions d\'audit distinctes (19 lots).',
 )]
 class LoadAuditFixturesCommand extends Command
 {
@@ -65,7 +65,7 @@ class LoadAuditFixturesCommand extends Command
             $this->purge($io);
         }
 
-        $io->section('Chargement des fixtures (16 lots)');
+        $io->section('Chargement des fixtures (19 lots)');
 
         // Appel DIRECT sans wrapInTransaction() : chaque flush() sera
         // sa propre transaction SQL et générera un transaction_id unique.
@@ -88,7 +88,8 @@ class LoadAuditFixturesCommand extends Command
     {
         $io->section('Vidage de la base de données');
 
-        // Vider les tables ORM (entités métier)
+        // Vider les tables ORM (entités métier) ; hors flush, le DELETE sur Post est audité (direct_queries: audit),
+        // ses entrées partent avec les tables d'audit vidées ensuite
         $purger = new ORMPurger($this->em);
         $purger->purge();
 

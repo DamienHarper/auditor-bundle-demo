@@ -1,13 +1,13 @@
 # auditor-bundle Demo
 
-A demo application showcasing **[damienharper/auditor-bundle](https://github.com/DamienHarper/auditor-bundle) v8** with Symfony 8.2, running the 5.3 / 2.3 / 8.3 releases of the auditor family. It is the Symfony counterpart of
+A demo application showcasing **[damienharper/auditor-bundle](https://github.com/DamienHarper/auditor-bundle) v8** with Symfony 8.2, running the 5.4 / 2.4 / 8.5 releases of the auditor family. It is the Symfony counterpart of
 [auditor-laravel-demo](https://github.com/DamienHarper/auditor-laravel-demo).
 
 ## Stack
 
 - PHP 8.4+ (with `ext-intl` and `ext-sodium`) / Symfony 8.2
 - Doctrine ORM 3.8+ / DBAL 4.6+
-- auditor `^5.3`, auditor-doctrine-provider `^2.3`, auditor-bundle `^8.3`, auditor-mcp `^1.1`
+- auditor `^5.4`, auditor-doctrine-provider `^2.4`, auditor-bundle `^8.5`, auditor-mcp `^1.2`
 - `symfony/ux-twig-component` for the `<twig:DhAuditor:History>` component
 - SQLite (single file)
 
@@ -28,7 +28,7 @@ Sign in with one of the demo users (password: `password`) to read the audit trai
 
 | User | Email | Sees |
 |------|-------|------|
-| Admin | `admin@blog.com` | histories, last changes, `/history` and the viewer, with the technical details of the actions; acts as another user; MCP |
+| Admin | `admin@blog.com` | histories, last changes, `/history` and the viewer, with the technical details of the actions; reverts an action; acts as another user; MCP |
 | Editor | `editor@blog.com` | histories, last changes, `/history` and the viewer; MCP |
 | Viewer | `viewer@blog.com` | histories, last changes, `/history` and the viewer |
 
@@ -40,7 +40,12 @@ To see how the viewer reads large audit tables, add comments by batches (one act
 php bin/console app:audit:volume 100000
 ```
 
+If a change does not show up in the audit trail, `php bin/console audit:doctor` checks the setup and says what is wrong.
+
 ### Upgrading an existing demo database
+
+From the 8.3 demo, there is no schema change. Reload the fixtures to get the actions of the assistant and of the bulk
+update.
 
 From audit schema v1 (auditor-bundle 7.x):
 
@@ -90,6 +95,28 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 | **MCP server** (auditor-bundle 8.2, auditor-mcp): `dh_auditor.mcp`: `audit:mcp` (stdio) and `/audit/mcp` (HTTP, tokens of `app:mcp-token`) | An AI assistant answers "who archived this post?" from the audit trail, see [AI assistants](#ai-assistants-mcp) |
 | **Verifiable integrity** (auditor 5.3): `integrity` in `dh_auditor.yaml`: every audit table is a hash chain, sealed by signed checkpoints copied to `var/audit-checkpoints.ndjson`; `app:fixtures:load` seals and verifies the tables, `app:audit:tamper` changes an entry | The "Integrity" section of `/audit`, the panel of `/audit/App-Entity-Post`, the "Sealed" mark of the actions; see [Verifiable integrity](#verifiable-integrity) |
 | **Read access**: `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
+| **AI agents** (auditor 5.4): `BlameContext::agent()` in `App\Assistant\EditorialAssistant`, a scripted assistant that calls no model | "Ask the assistant to publish" on a draft post, `/history?origin=agent`; see [AI agents and reverts](#ai-agents-and-reverts) |
+| **Revert of an action** (auditor-bundle 8.5): `viewer.revert_role: ROLE_ADMIN` | "Revert…" on `/audit/transaction/{id}`, as the admin; `audit:revert` |
+| **Direct queries** (auditor-bundle 8.5): `direct_queries: audit` on `Post`; `PostRepository::archivePublishedOf()` is one DQL `UPDATE`, outside of a flush | "Archive the published posts" on `/authors/{id}`: one entry per post, with the `SQL` badge |
+| **Diagnostic** (auditor-bundle 8.5): `audit:doctor`, and the "Auditor" panel of the Symfony profiler | `php bin/console audit:doctor User` tells why `User` is not audited; the panel lists the changes of a request and why some are not audited |
+
+## AI agents and reverts
+
+`App\Assistant\EditorialAssistant` stands in for an AI agent: it is a script, so the demo needs no API key. It finishes
+draft posts with two tools, `write_summaries` and `publish_posts`. Each tool call is one action of the audit trail,
+attributed to the agent on behalf of the signed-in user, and both carry the same run identifier. An application that
+uses Symfony AI needs no such code: auditor-bundle opens the same context around the tools of its agents.
+
+As the admin, open one of these actions in the viewer and press "Revert…": the page shows what would be put back, and
+writes nothing until you confirm. The fixtures hold a run on five posts, which one command reverts as a whole:
+
+```bash
+php bin/console audit:revert --agent-run=0197c1f0-6f0e-7b1c-9a52-3f1f7f0f4a11 --dry-run   # what would be done
+php bin/console audit:revert --agent-run=0197c1f0-6f0e-7b1c-9a52-3f1f7f0f4a11
+```
+
+A revert is audited as any other change, so it can be reverted too. When a value was changed since the action, the
+revert is refused, unless you choose to skip that value or to overwrite it (`--conflict`).
 
 ## Verifiable integrity
 
@@ -129,6 +156,7 @@ timestamps. See [Integrity](https://damienharper.github.io/auditor-docs/auditor-
 | `/audit` | **Native auditor-bundle viewer** |
 | `/audit/App-Entity-Post/{id}` | History of a post in the viewer |
 | `/audit/transaction/{id}` | One action (ULID transaction) |
+| `/audit/transaction/{id}/revert` | What reverting the action would write, then its confirmation (admin) |
 | `/audit/user/{id}` | Per-user audit timeline |
 | `/audit/App-Entity-Post/{id}/revisions` | Pick two revisions to compare |
 | `/audit/export?format=csv\|json\|ndjson` | Audit export (`entity`, `id`, `blame_id`, `from`, `to`, `anonymize`) |
@@ -169,11 +197,12 @@ which finds the user by its SHA-256). Without a token the endpoint answers `401`
 (`required_role: ROLE_EDITOR`).
 
 Questions to try: "Who archived posts last?", "What did the import batch add?", "Which changes were made by guests?",
-"How many actions per day on the posts this month?", "What changed on author 3 between its creation and now?".
+"What did the editorial assistant change?", "How many actions per day on the posts this month?", "What changed on author 3
+between its creation and now?".
 
 ## Fixture Lots
 
-`app:fixtures:load` loads 16 lots, each in its own flush, so each gets its own transaction (and action) in the audit:
+`app:fixtures:load` loads 19 lots, each in its own transaction, so each is one action of the audit trail:
 
 | Lot | Content | Audit Events |
 |-----|---------|--------------|
@@ -190,6 +219,8 @@ Questions to try: "Who archived posts last?", "What did the import batch add?", 
 | **13** | Title revisions | `update ×15` |
 | **14** | Tags removed, comments deleted | `dissociate`, `remove` |
 | **15** | 5 posts archived, a tag colour changed | `update ×6` |
+| **16–17** | 5 drafts summarized, then published, by the editorial assistant for the editor | `update ×5` each, `via: agent` |
+| **18** | The published posts of an author archived by one DQL `UPDATE` | `update ×3`, marked direct |
 
 ## Audited Entities
 

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Author;
 use App\Form\AuthorType;
 use App\Repository\AuthorRepository;
+use App\Repository\PostRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -69,6 +70,17 @@ class AuthorController extends AbstractController
             'author' => $author,
             'form' => $form,
         ]);
+    }
+
+    #[Route('/{id}/archive-posts', name: 'app_author_archive_posts', methods: ['POST'])]
+    public function archivePosts(Request $request, Author $author, PostRepository $postRepository): Response
+    {
+        if ($this->isCsrfTokenValid('archive-posts'.$author->getId(), $request->request->get('_token'))) {
+            $count = $postRepository->archivePublishedOf($author);
+            $this->addFlash('success', 0 === $count ? 'No published post to archive.' : \sprintf('%d post%s archived.', $count, 1 === $count ? '' : 's'));
+        }
+
+        return $this->redirectToRoute('app_author_show', ['id' => $author->getId()]);
     }
 
     #[Route('/{id}/delete', name: 'app_author_delete', methods: ['POST'])]

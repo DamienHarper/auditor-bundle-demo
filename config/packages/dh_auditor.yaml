@@ -56,6 +56,10 @@ dh_auditor:
             # compression: false             # compress the diffs/extra_data columns (MariaDB only)
             # skip_disabled_entities: false  # no audit table for entities disabled by their configuration
             # ignored_columns_resolver: ~    # service returning the properties to ignore for an object
+            # direct_queries: ignore         # statements run outside of a flush: ignore, warn or audit (Post sets its own below)
+            # direct_queries_max_rows: 1000  # with audit: a statement that changes more rows is refused...
+            # direct_queries_unsupported: throw   # ...or runs without audit (log)
+            # mask_secret: '%env(AUDITOR_MASK_SECRET)%'   # keys the hashes of #[Audit\Mask(strategy: MaskStrategy::KeyedHash)]
             # utf8_convert: false            # legacy mb_convert_encoding() pass (opt-in)
 
             # Auditable entities are declared with #[Audit\Auditable]; YAML can declare them too
@@ -67,6 +71,9 @@ dh_auditor:
                     roles: { view: [ROLE_USER] }
                 App\Entity\Post:
                     roles: { view: [ROLE_USER] }
+                    # The UPDATE, DELETE and INSERT statements run outside of a flush are audited too: "Archive the
+                    # published posts" on the page of an author is one DQL UPDATE (PostRepository::archivePublishedOf())
+                    direct_queries: audit
                 App\Entity\Comment:
                     roles: { view: [ROLE_USER] }
                 App\Entity\Tag:
@@ -96,6 +103,11 @@ dh_auditor:
                 # who read or exported the audit trail: "auditor" channel of config/packages/monolog.yaml
                 access_log: true
                 # integrity: true                # state of the chained tables, "Sealed" actions
+                # cache: { enabled: true, pool: cache.app, ttl: 300 }   # counts, filter lists, activity graph
+                # activity_graph: { enabled: true, days: 30, layout: bottom }
+                # easyadmin_dashboard: ~         # EasyAdmin dashboard controller that shows the viewer
+                # "Revert…" on the page of an action: puts back everything it changed, in a new audited action
+                revert_role: ROLE_ADMIN
 
             # Verifiable integrity: the entries of each audit table are linked by a hash chain; app:fixtures:load seals
             # the tables (signed checkpoints) and records a verification, which the viewer shows. bin/console

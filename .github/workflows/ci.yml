@@ -74,3 +74,4 @@ jobs:
           bin/console doctrine:migrations:migrate --no-interaction
           bin/console audit:schema:update --force
           bin/console app:fixtures:load --no-interaction
+          bin/console audit:doctor

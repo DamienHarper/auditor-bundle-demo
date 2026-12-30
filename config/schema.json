@@ -8724,39 +8724,7 @@
                             "globals": {
                                 "$ref": "#/$defs/types/object_null_or_true",
                                 "additionalProperties": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/object_null_or_true",
-                                            "properties": {
-                                                "value": {
-                                                    "$ref": "#/$defs/types/variable"
-                                                },
-                                                "message": {
-                                                    "$ref": "#/$defs/types/string_null"
-                                                },
-                                                "parameters": {
-                                                    "$ref": "#/$defs/types/object_null_or_true",
-                                                    "additionalProperties": {
-                                                        "$ref": "#/$defs/types/scalar"
-                                                    }
-                                                },
-                                                "domain": {
-                                                    "$ref": "#/$defs/types/string_null"
-                                                }
-                                            },
-                                            "patternProperties": {
-                                                "^parameter$": {
-                                                    "$ref": "#/$defs/types/variable"
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        },
-                                        {
-                                            "type": [
-                                                "string"
-                                            ]
-                                        }
-                                    ]
+                                    "$ref": "#/$defs/types/variable"
                                 },
                                 "description": "Global parameters.",
                                 "examples": [
@@ -9140,6 +9108,28 @@
                             "enabled": false
                         }
                     },
+                    "clock": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false
+                        }
+                    },
                     "html": {
                         "anyOf": [
                             {
@@ -9373,11 +9363,9 @@
                                             }
                                         ],
                                         "default": [
-                                            [
-                                                "-",
-                                                "*",
-                                                "+"
-                                            ]
+                                            "-",
+                                            "*",
+                                            "+"
                                         ]
                                     }
                                 },
