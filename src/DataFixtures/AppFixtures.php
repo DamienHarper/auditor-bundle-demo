@@ -2,17 +2,20 @@
 
 namespace App\DataFixtures;
 
+use App\Assistant\EditorialAssistant;
 use App\Entity\Author;
 use App\Entity\Comment;
 use App\Entity\Post;
 use App\Entity\PostStatus;
 use App\Entity\Tag;
 use App\Entity\User;
+use App\Repository\PostRepository;
 use DH\Auditor\Auditor;
 use DH\Auditor\Blame\BlameContext;
 use DH\Auditor\Blame\BlameContextStack;
 use DH\Auditor\Provider\Doctrine\Auditing\Snapshot\Snapshotter;
 use DH\Auditor\Provider\Doctrine\DoctrineProvider;
+use DH\Auditor\User\User as AuditUser;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -21,10 +24,15 @@ use function Zenstruck\Foundry\faker;
 
 class AppFixtures extends Fixture
 {
+    /** Run of the assistant in the demo data: `bin/console audit:revert --agent-run=…` reverts its two actions. */
+    public const string ASSISTANT_RUN = '0197c1f0-6f0e-7b1c-9a52-3f1f7f0f4a11';
+
     public function __construct(
         private readonly UserPasswordHasherInterface $hasher,
         private readonly Auditor $auditor,
         private readonly BlameContextStack $blameContextStack,
+        private readonly EditorialAssistant $assistant,
+        private readonly PostRepository $posts,
     ) {
     }
 
@@ -80,6 +88,7 @@ class AppFixtures extends Fixture
         // LOT 1 -- Utilisateurs (3) + Auteurs (15)  18 inserts
         // ====================================================================
 
+        $editor = null;
         foreach ([
             ['admin@blog.com',  'Admin User',  ['ROLE_ADMIN']],
             ['editor@blog.com', 'Editor User', ['ROLE_EDITOR']],
@@ -89,6 +98,7 @@ class AppFixtures extends Fixture
             $user->setEmail($email)->setName($name)->setRoles($roles)
                  ->setPassword($this->hasher->hashPassword($user, 'password'));
             $manager->persist($user);
+            $editor = 'editor@blog.com' === $email ? $user : $editor;
         }
 
         $authors = [];
@@ -325,5 +335,19 @@ class AppFixtures extends Fixture
         $tags[0]->setColor('#9333ea');
 
         $manager->flush(); // LOT 15 : 6 updates
+
+        // ====================================================================
+        // LOTS 16-17 -- L'assistant editorial (agent) finit posts[40..44] pour l'editeur :
+        //               un appel d'outil = une action, les deux dans la meme execution
+        // ====================================================================
+
+        $this->assistant->finish(\array_slice($posts, 40, 5), self::ASSISTANT_RUN, new AuditUser((string) $editor->getId(), $editor->getEmail()));
+
+        // ====================================================================
+        // LOT 18 -- Archivage des posts publies d'un auteur par un seul UPDATE DQL, hors flush
+        //           (direct_queries: audit sur Post)  3 updates
+        // ====================================================================
+
+        $this->posts->archivePublishedOf($authors[5]);
     }
 }

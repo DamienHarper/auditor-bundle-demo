@@ -34,6 +34,7 @@ final readonly class JournalFilters
         'http' => 'Signed-in users on the web',
         'console' => 'Commands',
         'messenger' => 'Workers',
+        'agent' => 'AI agents',
         'system' => 'Everything else (guests…)',
     ];
 

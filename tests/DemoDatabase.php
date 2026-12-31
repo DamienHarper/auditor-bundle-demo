@@ -38,7 +38,7 @@ trait DemoDatabase
     }
 
     /**
-     * Loads the demo data as `bin/console app:fixtures:load` does: 16 lots, one action each.
+     * Loads the demo data as `bin/console app:fixtures:load` does: 19 lots, one action each.
      */
     protected static function loadDemoData(): void
     {

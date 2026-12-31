@@ -17,7 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * The demo data of `bin/console app:fixtures:load`: 16 lots, each in its own flush, so each one is an action of the
+ * The demo data of `bin/console app:fixtures:load`: 19 lots, each in its own transaction, so each one is an action of the
  * audit trail.
  */
 final class DemoDataTest extends KernelTestCase
@@ -34,8 +34,8 @@ final class DemoDataTest extends KernelTestCase
         self::assertSame(15, $em->getRepository(Author::class)->count());
         self::assertSame(15, $em->getRepository(Tag::class)->count());
         self::assertSame(60, $em->getRepository(Post::class)->count());
-        self::assertSame(35, $em->getRepository(Post::class)->count(['status' => PostStatus::Published]));
-        self::assertSame(5, $em->getRepository(Post::class)->count(['status' => PostStatus::Archived]));
+        self::assertSame(37, $em->getRepository(Post::class)->count(['status' => PostStatus::Published]));
+        self::assertSame(8, $em->getRepository(Post::class)->count(['status' => PostStatus::Archived]));
         self::assertContains('ROLE_ADMIN', $em->getRepository(User::class)->findOneBy(['email' => 'admin@blog.com'])?->getRoles() ?? []);
     }
 
@@ -50,7 +50,7 @@ final class DemoDataTest extends KernelTestCase
             }
         }
 
-        self::assertCount(16, $transactions);
+        self::assertCount(19, $transactions);
     }
 
     public function testTheExistingTagsAreSnapshotted(): void
@@ -82,6 +82,36 @@ final class DemoDataTest extends KernelTestCase
         $archived = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Post::class)->findOneBy(['status' => PostStatus::Archived]);
 
         self::assertAuditFieldChanged(Post::class, $archived->getId(), 'status', 'published', 'archived');
+    }
+
+    public function testTheBulkArchivingIsAuditedAsADirectQuery(): void
+    {
+        self::loadDemoData();
+
+        $direct = array_filter(self::getAuditEntries(Post::class), static fn (Entry $entry): bool => $entry->isDirect());
+
+        self::assertCount(3, $direct);
+        self::assertCount(1, array_unique(array_map(static fn (Entry $entry): ?string => $entry->transactionId, $direct)));
+    }
+
+    public function testReloadingTheDemoDataStartsOver(): void
+    {
+        self::loadDemoData();
+        self::ensureKernelShutdown();
+        self::loadDemoData();
+
+        self::assertCount(60, self::getAuditEntries(Post::class, type: 'insert'));
+        self::assertSame([], self::getAuditEntries(Post::class, type: 'remove'));
+    }
+
+    public function testTheDoctorFindsNothingThatPreventsTheAudit(): void
+    {
+        $doctor = new CommandTester(new Application(self::bootKernel())->find('audit:doctor'));
+
+        $doctor->execute([]);
+
+        $doctor->assertCommandIsSuccessful();
+        self::assertSame(1, $doctor->execute(['entity' => User::class]), 'User is not audited');
     }
 
     public function testTheVolumeCommandAddsCommentsByBatches(): void
