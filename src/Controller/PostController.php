@@ -85,7 +85,7 @@ class PostController extends AbstractController
         if ($this->isCsrfTokenValid('assistant'.$post->getId(), $request->request->get('_token'))) {
             if (PostStatus::Draft === $post->getStatus()) {
                 $assistant->finish([$post]);
-                $this->addFlash('success', 'The assistant finished the post: its history shows what it changed.');
+                $this->addFlash('success', 'The scripted assistant finished the post: its history shows what it changed.');
             } else {
                 $this->addFlash('error', 'The assistant only finishes drafts.');
             }

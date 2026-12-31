@@ -95,17 +95,20 @@ From an earlier 8.x-dev demo, `audit:schema:update --force` adds the `audit_root
 | **MCP server** (auditor-bundle 8.2, auditor-mcp): `dh_auditor.mcp`: `audit:mcp` (stdio) and `/audit/mcp` (HTTP, tokens of `app:mcp-token`) | An AI assistant answers "who archived this post?" from the audit trail, see [AI assistants](#ai-assistants-mcp) |
 | **Verifiable integrity** (auditor 5.3): `integrity` in `dh_auditor.yaml`: every audit table is a hash chain, sealed by signed checkpoints copied to `var/audit-checkpoints.ndjson`; `app:fixtures:load` seals and verifies the tables, `app:audit:tamper` changes an entry | The "Integrity" section of `/audit`, the panel of `/audit/App-Entity-Post`, the "Sealed" mark of the actions; see [Verifiable integrity](#verifiable-integrity) |
 | **Read access**: `roles: { view: [ROLE_USER] }` on every entity in `dh_auditor.yaml`, `dh_auditor_is_viewable()` in the templates | The post and author pages are public; their history and last changes are shown to signed-in users only |
-| **AI agents** (auditor 5.4): `BlameContext::agent()` in `App\Assistant\EditorialAssistant`, a scripted assistant that calls no model | "Ask the assistant to publish" on a draft post, `/history?origin=agent`; see [AI agents and reverts](#ai-agents-and-reverts) |
+| **AI agents** (auditor 5.4): `BlameContext::agent()` in `App\Assistant\EditorialAssistant`, a fake agent: a script that calls no AI model | "Ask the assistant to publish" on a draft post, `/history?origin=agent`; see [AI agents and reverts](#ai-agents-and-reverts) |
 | **Revert of an action** (auditor-bundle 8.5): `viewer.revert_role: ROLE_ADMIN` | "Revert…" on `/audit/transaction/{id}`, as the admin; `audit:revert` |
 | **Direct queries** (auditor-bundle 8.5): `direct_queries: audit` on `Post`; `PostRepository::archivePublishedOf()` is one DQL `UPDATE`, outside of a flush | "Archive the published posts" on `/authors/{id}`: one entry per post, with the `SQL` badge |
 | **Diagnostic** (auditor-bundle 8.5): `audit:doctor`, and the "Auditor" panel of the Symfony profiler | `php bin/console audit:doctor User` tells why `User` is not audited; the panel lists the changes of a request and why some are not audited |
 
 ## AI agents and reverts
 
-`App\Assistant\EditorialAssistant` stands in for an AI agent: it is a script, so the demo needs no API key. It finishes
-draft posts with two tools, `write_summaries` and `publish_posts`. Each tool call is one action of the audit trail,
-attributed to the agent on behalf of the signed-in user, and both carry the same run identifier. An application that
-uses Symfony AI needs no such code: auditor-bundle opens the same context around the tools of its agents.
+> **The assistant of this demo is fake.** `App\Assistant\EditorialAssistant` is a plain PHP script: it calls no AI model
+> and needs no API key. The summary it writes is the beginning of the post. Only the way its changes are recorded is
+> real, and it is what an actual agent leaves in the audit trail.
+
+It finishes draft posts with two tools, `write_summaries` and `publish_posts`. Each tool call is one action of the audit
+trail, attributed to the agent on behalf of the signed-in user, and both carry the same run identifier. An application
+that uses Symfony AI needs no such code: auditor-bundle opens the same context around the tools of its agents.
 
 As the admin, open one of these actions in the viewer and press "Revert…": the page shows what would be put back, and
 writes nothing until you confirm. The fixtures hold a run on five posts, which one command reverts as a whole:
@@ -219,7 +222,7 @@ between its creation and now?".
 | **13** | Title revisions | `update ×15` |
 | **14** | Tags removed, comments deleted | `dissociate`, `remove` |
 | **15** | 5 posts archived, a tag colour changed | `update ×6` |
-| **16–17** | 5 drafts summarized, then published, by the editorial assistant for the editor | `update ×5` each, `via: agent` |
+| **16–17** | 5 drafts summarized, then published, by the editorial assistant (a script) for the editor | `update ×5` each, `via: agent` |
 | **18** | The published posts of an author archived by one DQL `UPDATE` | `update ×3`, marked direct |
 
 ## Audited Entities
