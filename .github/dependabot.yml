@@ -12,12 +12,6 @@ updates:
     schedule:
       interval: "weekly"
 
-  # Maintain dependencies for yarn/npm
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-
   # Maintain dependencies for Composer
   - package-ecosystem: "composer"
     directory: "/"
